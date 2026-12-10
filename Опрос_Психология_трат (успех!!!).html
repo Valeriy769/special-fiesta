@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Опрос «Психология трат»</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%234a6cf7'/><stop offset='1' stop-color='%234ac2f7'/></linearGradient></defs><rect width='100' height='100' rx='22' fill='url(%23g)'/><text x='38' y='66' font-size='42' text-anchor='middle'>%F0%9F%A7%A0</text><text x='72' y='80' font-size='34' text-anchor='middle'>%F0%9F%AA%99</text></svg>">
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6fb;margin:0;color:#222}
+#app{max-width:640px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:14px}
+h1{font-size:21px;margin:0 0 8px}
+.bar{height:6px;background:#e3e7f0;border-radius:3px;margin:10px 0}
+.bar>div{height:6px;background:#4a6cf7;border-radius:3px;transition:.3s}
+.opt{padding:11px 13px;border:2px solid #dfe4ef;border-radius:10px;margin:7px 0;cursor:pointer}
+.opt:hover{border-color:#4a6cf7}
+.opt.on{border-color:#4a6cf7;background:#eef2ff}
+.btn{width:100%;padding:11px;border:0;border-radius:10px;background:#4a6cf7;color:#fff;font-size:15px;cursor:pointer;margin-top:10px}
+.btn.grey{background:#a9b3c7}
+.small{font-size:13px;color:#777}
+#code{background:#f0f3fa;padding:9px;border-radius:8px;word-break:break-all;font-family:monospace;margin:8px 0}
+input,textarea{width:100%;padding:9px;border:2px solid #dfe4ef;border-radius:10px;font-size:15px;box-sizing:border-box}
+textarea{height:100px;font-family:monospace}
+table{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}
+td,th{border:1px solid #dfe4ef;padding:3px 5px;text-align:left}
+th{background:#f0f3fa}
+.back{background:none;border:0;color:#4a6cf7;cursor:pointer;padding:4px 0;font-size:14px}
+</style></head><body>
+<div id="app">
+<div class="card" id="screen"></div>
+<div class="card"><div style="cursor:pointer" onclick="var p=document.getElementById('panel');p.style.display=(p.style.display=='none')?'block':'none';"><b>Результаты (для автора)</b> <span class="small">— нажмите, чтобы открыть</span></div>
+<div id="panel" style="display:none">
+<p class="small">Вставьте коды ответов, каждый с новой строки, и нажмите «Обработать»:</p>
+<textarea id="codes"></textarea>
+<button class="btn" onclick="process()">Обработать</button>
+<button class="btn grey" onclick="dlcsv()">Скачать CSV</button>
+<div id="rep"></div>
+</div></div>
+</div>
+<iframe name="ifr" id="ifr" style="display:none"></iframe>
+<script>
+var FID="1FAIpQLSe4vSP7M7oq25c4EC6XmBPXGWeXYIPTVLeJLWpeg-NGg7lFiQ",
+ENTRY="entry.1731183707",
+G=["Ученик","Учитель","Родитель"],
+Q=[
+{t:"Ведёте ли вы учёт своих трат?",h:"Учёт — это запись трат: тетрадка, приложение или заметки в телефоне.",o:["Да, постоянно записываю все траты","Иногда записываю только крупные покупки","Прикидываю в голове, но не записываю","Нет, никогда не считаю"]},
+{t:"Как часто вы покупаете то, что изначально не планировали?",h:"«Незапланированная» — покупка, о которой вы не думали, заходя в магазин или открывая сайт.",o:["Почти каждый день","Пару раз в неделю","Реже раза в неделю","Почти никогда"]},
+{t:"Что чаще всего подталкивает вас к незапланированной покупке?",h:"Выберите один — самый частый повод.",o:["Акция или скидка («так дешевле не будет»)","Настроение — покупаю, чтобы порадовать себя","Реклама в соцсетях или у блогеров","«У всех такое есть»","Товар у кассы или яркая витрина","Сам не понимаю, почему купил(а)"]},
+{t:"Случается ли, что после покупки вы жалеете о ней?",h:"Например, вещь лежит без дела, а деньги уже потрачены.",o:["Да, часто жалею","Иногда жалею","Редко жалею","Почти никогда не жалею"]},
+{t:"Какие маркетинговые приёмы вы замечали в магазинах и на маркетплейсах?",h:"Можно выбрать несколько.",o:["Таймеры и надписи «осталось 2 штуки»","Скидки «минус 70%», «2 по цене 1»","Push-уведомления («ваша корзина ждёт»)","Блок «с этим товаром покупают»","Мелкие товары у кассы","Не замечаю ничего"],m:1},
+{t:"Сколько примерно денег уходит у вас в месяц на «лишнее»?",h:"«Лишнее» — то, что вы сами считаете незапланированными или необязательными тратами.",o:["До 500 рублей","500–1000 рублей","1000–3000 рублей","3000–10000 рублей","Больше 10000 рублей","Не знаю / не считал(а)"]},
+{t:"Какими приёмами контроля трат вы пользуетесь?",h:"Можно выбрать несколько.",o:["Список покупок перед магазином","«Правило 24 часов» — подождать день перед покупкой","Вишлист или «отложенные» товары","Удалил(а) приложения магазинов, отключил(а) push-уведомления","Ничего не использую"],m:1},
+{t:"Как вы оцениваете свою финансовую дисциплину?",h:"«5» — почти не покупаю лишнего, «1» — покупаю лишнее часто.",o:["5 — отлично, почти не покупаю лишнего","4","3","2","1 — покупаю лишнее часто"]},
+{t:"Пользуетесь ли вы «правилом 24 часов»?",h:"Это пауза сутки перед любой незапланированной покупкой.",o:["Да, постоянно","Иногда","Нет, не знал(а) о таком приёме"]},
+{t:"Хотели бы вы научиться тратить осознаннее?",o:["Да, очень хочу","Скорее да","Нет, меня всё устраивает"]}
+];
+var A=[],step=0,mSel={},CODE="";
+function bar(i){var n=Math.round(i/14*100);return '<div class="bar"><div style="width:'+n+'%"></div></div>';}
+function back(s){return s>=2?'<button class="back" onclick="show('+(s-1)+')">← Назад</button>':"";}
+function opts(list,q){var h="";for(var i=0;i<list.length;i++)h+='<div class="opt" onclick="pick('+q+','+(i+1)+')">'+list[i]+"</div>";return h;}
+function pick(q,v){A[q]=v;show(step+1);}
+function togg(q,i){if(mSel[i]){delete mSel[i];}else{mSel[i]=1;}var e=document.getElementById("o"+i);if(e.className.indexOf("on")>=0){e.className="opt";}else{e.className="opt on";}}
+function nextM(q){var k=[],key;for(key in mSel)if(mSel[key])k.push(key);if(!k.length){alert("Выберите хотя бы один вариант");return;}k.sort();A[q]=k.join("+");show(step+1);}
+function saveAge(){var v=parseInt(document.getElementById("age").value,10);if(!v||v<5||v>99){alert("Введите возраст числом от 5 до 99");return;}A[2]=v;show(4);}
+function copyCode(){var c=CODE;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(c);}else{var t=document.createElement("textarea");t.value=c;document.body.appendChild(t);t.select();document.execCommand("copy");document.body.removeChild(t);}}
+function sendCode(c){var fm=document.createElement("form");fm.action="https://docs.google.com/forms/d/e/"+FID+"/formResponse";fm.method="POST";fm.target="ifr";var i=document.createElement("input");i.name=ENTRY;i.value=c;fm.appendChild(i);document.body.appendChild(fm);fm.submit();document.body.removeChild(fm);}
+function show(s){
+ step=s;mSel={};
+ var scr=document.getElementById("screen"),h="";
+ if(s==0){A=[];h='<h1>Опрос «Психология трат»</h1><p>Учебный проект «Психология трат: почему мы покупаем лишнее?». Опрос сравнивает привычки подростков и взрослых.</p><p class="small">Опрос анонимный: имя не спрашивается, ответы используются только в обобщённом виде. Займёт около 3 минут, правильных ответов нет — отвечайте честно. Ответ отправится автору опроса автоматически.</p><button class="btn" onclick="show(1)">Начать</button>';}
+ else if(s==1){h=back(s)+bar(1)+"<h1>Кто вы?</h1>"+opts(["Ученик","Учитель","Родитель"],0);}
+ else if(s==2){h=back(s)+bar(2)+"<h1>Ваш пол</h1>"+opts(["Мужской","Женский"],1);}
+ else if(s==3){h=back(s)+bar(3)+"<h1>Сколько вам лет?</h1><p class=\"small\">Введите число, например 16.</p><input type=\"number\" id=\"age\" min=\"5\" max=\"99\" placeholder=\"Возраст\"><button class=\"btn\" onclick=\"saveAge()\">Далее</button>";}
+ else if(s>=4&&s<=13){var q=s-4,qq=Q[q];h=back(s)+bar(s)+"<h1>"+qq.t+"</h1>"+(qq.h?'<p class="small">'+qq.h+"</p>":"");
+ if(qq.m){for(var i=0;i<qq.o.length;i++)h+='<div class="opt" id="o'+i+'" onclick="togg('+q+','+i+')">'+qq.o[i]+"</div>";h+='<button class="btn" onclick="nextM('+(q+3)+')">Далее</button>';}
+ else h+=opts(qq.o,q+3);}
+ else{
+ CODE="OPT3;"+A.join(";");
+ sendCode(CODE);
+ h=bar(14)+"<h1>Готово! Спасибо за участие</h1><p>Ваш ответ отправлен автору опроса.</p><div id=\"code\">"+CODE+"</div><p class=\"small\" id=\"st\">Отправка…</p><button class=\"btn grey\" onclick=\"copyCode()\">Скопировать код (запасной вариант)</button><button class=\"btn grey\" onclick=\"show(0)\">Пройти заново</button>";
+ setTimeout(function(){var st=document.getElementById("st");if(st)st.textContent="✓ Ответ доставлен. Если вдруг не доставлен — нажмите «Скопировать код» и пришлите его автору опроса.";},2500);
+ }
+ scr.innerHTML=h;
+}
+show(0);
+var AVG=[250,750,2000,6500,15000];
+function parseCodes(){
+ var lines=document.getElementById("codes").value.split("\n"),out=[];
+ for(var i=0;i<lines.length;i++){var s=lines[i].trim();if(s.indexOf("OPT3;")!=0)continue;var p=s.split(";");if(p.length!=14)continue;var a=[+p[1],+p[2],p[3]];
+ for(var j=4;j<14;j++){a.push(p[j].indexOf("+")>=0?p[j]:+p[j]);}
+ var ok=true;for(var k=0;k<a.length;k++)if(isNaN(a[k])&&typeof a[k]!="string"){ok=false;}
+ if(ok)out.push(a);}
+ return out;
+}
+function pct(x,n){return n?Math.round(x/n*100)+"%":"—";}
+function process(){
+ var cs=parseCodes(),rep=document.getElementById("rep");
+ if(!cs.length){rep.innerHTML="<p class=\"small\">Коды не распознаны. Каждый код должен начинаться с OPT3 и содержать 13 полей.</p>";return;}
+ var N=cs.length,cnt=[0,0,0],freq=[0,0,0],daily=[0,0,0],disc45=[0,0,0],par=[0,0,0],r24=[0,0,0],spend=[[],[],[]];
+ var dist=[];for(var q=0;q<10;q++)dist.push([{},{}]);
+ for(var i=0;i<cs.length;i++){var a=cs[i],g=(a[0]==1)?0:1;cnt[a[0]-1]++;
+ if(a[4]<=2)freq[g]++;if(a[4]==1)daily[g]++;
+ if(a[8]>=1&&a[8]<=5)spend[g].push(AVG[a[8]-1]);
+ if(a[10]<=2)disc45[g]++;if(a[4]<=2&&a[10]<=2)par[g]++;
+ if(a[11]<=2)r24[g]++;
+ for(q=0;q<10;q++){var ov=a[q+3];if(typeof ov=="string"){var ps=ov.split("+");for(var k=0;k<ps.length;k++){var oi=+ps[k];dist[q][g][oi]=(dist[q][g][oi]||0)+1;}}else{dist[q][g][ov]=(dist[q][g][ov]||0)+1;}}}
+ var tn=cnt[0],ad=cnt[1]+cnt[2],h="<h3>Сводка по опросу</h3><table><tr><th>Показатель</th><th>Ученики</th><th>Взрослые (уч.+род.)</th></tr>";
+ function avg(arr){if(!arr.length)return "—";var s=0;for(var i=0;i<arr.length;i++)s+=arr[i];return Math.round(s/arr.length)+" руб.";}
+ h+="<tr><td>Опрошено</td><td>"+tn+"</td><td>"+ad+"</td></tr>";
+ h+="<tr><td>Покупают незапланированное хотя бы иногда</td><td>"+pct(freq[0],tn)+"</td><td>"+pct(freq[1]+freq[2],ad)+"</td></tr>";
+ h+="<tr><td>«Почти каждый день»</td><td>"+pct(daily[0],tn)+"</td><td>"+pct(daily[1]+daily[2],ad)+"</td></tr>";
+ h+="<tr><td>Средние траты на «лишнее» в месяц</td><td>"+avg(spend[0])+"</td><td>"+avg(spend[1].concat(spend[2]))+"</td></tr>";
+ h+="<tr><td>Покупают часто и ставят себе «4–5» (парадокс самообмана)</td><td>"+pct(par[0],N)+"</td><td>"+pct(par[1]+par[2],N)+"</td></tr>";
+ h+="<tr><td>Пользуются «правилом 24 часов»</td><td>"+pct(r24[0],tn)+"</td><td>"+pct(r24[1]+r24[2],ad)+"</td></tr></table>";
+ for(var q2=0;q2<10;q2++){h+="<h4>Вопрос "+(q2+1)+". "+Q[q2].t+"</h4><table><tr><th>Вариант</th><th>Ученики, %</th><th>Взрослые, %</th></tr>";
+ for(var o=0;o<Q[q2].o.length;o++){var oi2=o+1,c1=dist[q2][0][oi2]||0,c2=dist[q2][1][oi2]||0;
+ h+="<tr><td>"+Q[q2].o[o]+"</td><td>"+pct(c1,tn)+"</td><td>"+pct(c2,ad)+"</td></tr>";}
+ h+="</table>";}
+ rep.innerHTML=h;
+}
+function dlcsv(){
+ var cs=parseCodes();if(!cs.length){alert("Нет распознанных кодов");return;}
+ var rows=["Код;Группа;Пол;Возраст;Учёт трат;Частота;Триггер;Сожаление;Приёмы маркетинга;Суммы;Контроль;Дисциплина;Правило 24 ч;Осознанность"];
+ function lab(q,v){var ps=String(v).split("+"),out=[];for(var i=0;i<ps.length;i++)out.push(Q[q].o[+ps[i]-1]||ps[i]);return out.join(", ");}
+ for(var i=0;i<cs.length;i++){var a=cs[i],r=[a.join(";"),G[a[0]-1],(a[1]==1?"М":"Ж"),a[2]];
+ for(var q=0;q<10;q++)r.push(lab(q,a[q+3]));
+ rows.push(r.join(";"));}
+ var data="\ufeff"+rows.join("\r\n");
+ var l=document.createElement("a");
+ if(window.Blob&&window.URL&&window.URL.createObjectURL){var blob=new Blob([data],{type:"text/csv;charset=utf-8"});l.href=URL.createObjectURL(blob);}
+ else{l.href="data:text/csv;charset=utf-8,"+encodeURIComponent(data);}
+ l.download="res.csv";document.body.appendChild(l);l.click();document.body.removeChild(l);
+}
+</script></body></html>
